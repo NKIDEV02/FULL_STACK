@@ -1,4 +1,36 @@
-import { Service } from '@angular/core';
+import { inject, Injectable } from '@angular/core'; // Note : @Injectable({ providedIn: 'root' }) est le décorateur standard d'Angular
+import { environment } from '../../../environments/environment';
+import { HttpClient } from '@angular/common/http';
+import { Ipost } from '../interfaces/models/post.model.interface';
 
-@Service()
-export class Post {}
+@Injectable({ providedIn: 'root' })
+export class Post {
+
+    baseUrl = environment.BACKEND_API_URL + '/api/posts';
+    httpClient = inject(HttpClient);
+
+    getPosts(filters: { categoryId?: number, tagId?: number }) {
+        let url = this.baseUrl;
+
+        const params = new URLSearchParams();
+        if (filters.categoryId) {
+            params.set('categoryId', filters.categoryId.toString());
+        }
+
+        if (filters.tagId) {
+            params.set('categoryId', filters.tagId.toString());
+        }
+
+        const queryString = params.toString();
+        if (queryString) {
+            url += '?' + queryString;
+        }
+
+        // <-- ICI : passez `url` au lieu de `this.baseUrl` !
+        return this.httpClient.get<Ipost[]>(url);
+    }
+
+    getPostBySlug(slug: string) {
+        return this.httpClient.get<Ipost>(`${this.baseUrl}/slug/${slug}`);
+    }
+}

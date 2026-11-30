@@ -4,7 +4,7 @@ import { CategoryDetail } from './category-detail/category-detail';
 
 const routes: Routes = [
   {
-    path: ':category', component: CategoryDetail
+    path: ':slug', component: CategoryDetail
   }
 ];
 

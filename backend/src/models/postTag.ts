@@ -1,4 +1,4 @@
-import { Column, ForeignKey, Table, Model, DataType } from "sequelize-typescript";
+import { Column, ForeignKey, Table, Model, DataType, BelongsTo } from "sequelize-typescript";
 import { post } from "./post";
 import { tag } from "./tag";
 
@@ -20,4 +20,13 @@ export class postTag extends Model<postTag>{
         allowNull: false
     })
     declare tagId?: number;
+
+    // add associations
+    @BelongsTo(()=>post)
+    declare post?: post;
+
+
+    @BelongsTo(()=>tag)
+    declare tag?: tag;
+    
 }

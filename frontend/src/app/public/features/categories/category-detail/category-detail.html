@@ -1,4 +1,8 @@
-<h1>Category: {{category}}</h1>
+@if (category(); as cat){
 
-<app-posts-list></app-posts-list>
+<h1>Category: {{cat.name}}</h1>
 
+<app-posts-list [categoryId] = "cat.id"></app-posts-list>
+
+
+}

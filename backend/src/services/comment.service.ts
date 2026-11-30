@@ -1,9 +1,16 @@
 import { comment } from "../models/comment";
+import { user } from "../models/user";
 
 
 export const getPostComments = async (postId: number)=>{
      
      return comment.findAll({ 
+         include: [
+    {
+      association: 'user',
+      attributes: { exclude: ['password'] } // Exclut uniquement le mot de passe
+    }
+  ],
         where: {
              postId // where postId = postId
             } 

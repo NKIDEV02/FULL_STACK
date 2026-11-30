@@ -1,3 +1,7 @@
-<h1>Tag: {{tag}}</h1>
+@if(tag(); as currentTag) {
+    
+<h1>Tag: {{currentTag.name}}</h1>
 
-<app-posts-list></app-posts-list>
+<app-posts-list [tagId] = "currentTag.id"></app-posts-list>
+
+}

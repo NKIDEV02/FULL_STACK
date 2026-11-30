@@ -2,6 +2,8 @@ import { Request, Response} from "express";
 import { addTag, deleteTag, getAllTags, getTagById, getTagBySlug } from "../services/tag.service";
 import z from "zod";
 import { generateSlug } from "../shared/general.util";
+import { getPostById } from "../services/post.service";
+import { getPostTags } from "../services/post-tag.service";
 
 // Create a tag controller to handle the request and response for the tag routes
 export const getTagsController = async (req: Request, res: Response) =>{
@@ -10,6 +12,9 @@ export const getTagsController = async (req: Request, res: Response) =>{
 
     return res.json(tags);
 }
+
+
+
 
 
 export const addTagController = async ( req: Request, res: Response)=>{
@@ -38,6 +43,10 @@ export const addTagController = async ( req: Request, res: Response)=>{
 
     return res.json(newTag);
 }
+
+
+
+
 
 export const updateTagController = async (req: Request, res: Response)=>{
      
@@ -80,6 +89,9 @@ export const updateTagController = async (req: Request, res: Response)=>{
     
     }
 
+
+
+
     export const deleteTagController = async (req: Request, res: Response)=>{
         // Validate the request body using zod
         const schema = z.object({
@@ -106,3 +118,39 @@ export const updateTagController = async (req: Request, res: Response)=>{
         
         return res.json({tag});
     }
+
+
+
+    export const getPostTagsController = async (req: Request, res: Response)=>{
+        let postId: any = req.params.postId;
+
+        postId = parseInt(postId)
+
+        if(!postId)   return res.status(400).json({message: 'Post id is required'});
+
+        const post = await getPostById(postId);
+
+        if(!post)   return res.status(404).json({message: 'Post not found'});
+
+        const postTags = await getPostTags(postId);
+
+        return res.json(postTags);
+        
+    }
+
+
+
+      export const getTagBySlugController = async (req: Request, res: Response)=>{
+           const slug = req.params.slug as string;
+            
+           if(!slug)
+               return res.status(400).json({message: 'Invalid slug'});
+   
+           const tag = await getTagBySlug(slug);
+   
+           if(!tag)
+                return res.status(404).json({message: 'Tag not found'});
+   
+           return res.json(tag);
+       }
+   

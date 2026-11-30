@@ -9,12 +9,19 @@ import commentRoutes from './routes/comment.routes';
 import authRoutes from './routes/auth.routes';
 import logger from './shared/logger.util';
 import { category } from './models/category';
+import cors from 'cors';
 //import path from 'node:path';
 
 
 // Affichage de l'interface Admin
 const app = express();
 const port = process.env.PORT || 3000;
+
+
+// le navigateur bloque la réponse à cause d'une règle de sécurité appelée CORS (Cross-Origin Resource Sharing).
+// configuration du serveur pour qu'il accepte les requêtes venant de http://localhost:4200.
+app.use(cors());
+
 
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));

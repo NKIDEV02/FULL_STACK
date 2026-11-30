@@ -14,6 +14,26 @@ export const getCategories = async (req: Request, res: Response) =>{
 }
 
 
+
+// Get a category controller by slug from request and response for the category routes
+export const getCategoryBySlugController = async (req: Request, res: Response) =>{
+
+    const slug = req.params.slug as string;
+
+     if(!slug)
+            return res.status(400).json({message: 'Invalid slug'});
+    
+    const category = await getCategoryBySlug(slug);
+
+    if(!category){
+        return res.status(404).json({message: 'Category not found'})
+    }
+
+    res.json(category);
+}
+
+
+
 // Add a category controller to handle the request and response for the category routes
 export const addCategoryController = async (req: Request, res: Response) =>{
     

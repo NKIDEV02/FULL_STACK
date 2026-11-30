@@ -1,41 +1,35 @@
-import { Component } from '@angular/core';
+import { Component, inject, input, Input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Post } from '../../../../core/services/post';
+import { Ipost } from '../../../../core/interfaces/models/post.model.interface';
 
 @Component({
     selector: 'app-posts-list',
     standalone: true,
-    imports: [
-      RouterLink
-    ],
-   templateUrl: './posts-list.html',
-  styleUrl: './posts-list.css'
+    imports: [RouterLink],
+    templateUrl: './posts-list.html',
+    styleUrl: './posts-list.css'
 })
-export class PostsList {
-  posts = [
-    {
-    id: 1,
-    title: 'Post 1',
-    content: 'This is the content of post 1',
-    createdAt: new Date()
-  },
-  {
-    id: 2,
-    title: 'Post 2',
-    content: 'This is the content of post 2',
-    createdAt: new Date()
-  },
-  {
-    id: 3,
-    title: 'Post 3',
-    content: 'This is the content of post 3',
-    createdAt: new Date()
-  },
-  {
-    id: 4,
-    title: 'Post 4',
-    content: 'This is the content of post 4',
-    createdAt: new Date()
-  },
-  
-  ]
+export class PostsList implements OnInit {
+
+  @Input() categoryId?: number; 
+  @Input() tagId?: number;
+
+  posts = signal<Ipost[]>([]);
+  postService = inject(Post);
+
+  ngOnInit(): void {
+    this.loadPosts()
+  }
+    ;
+
+  loadPosts(): void {
+  this.postService.getPosts({
+    categoryId: this.categoryId,
+    tagId: this.tagId
+  }).subscribe((data) => {
+    this.posts.set(data);
+  });
+}
+
 }

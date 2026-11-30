@@ -5,7 +5,7 @@ import { PostDetail } from './post-detail/post-detail';
 
 const routes: Routes = [
   {path: '', component: PostsList},
-  {path: 'post/:id', component: PostDetail},
+  {path: 'post/:slug', component: PostDetail},
 
 ];
 

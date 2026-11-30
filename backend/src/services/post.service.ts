@@ -1,18 +1,48 @@
 
+import { category } from "../models/category";
 import { post } from "../models/post";
 
 
-export const getAllPosts = ()=>{
-     //const posts = await post.findAll(); // select * from post 
-     
+export const getAllPosts = (filters: {
+      categoryId?: number | undefined;
+     tagId?: number | undefined;
+     userId?: number | undefined;
+})=>{
+     let where: any = {};
+
+     if(filters.categoryId)
+          where.categoryId = filters.categoryId;
+
+     if(filters.userId)
+          where.userId = filters.userId;
+
+
+
+
+
      return post.findAll({
-          include: ['category', 'user', 'tags']
-     }); 
+          where,
+          include: [
+     'category',
+     {
+     association: 'tags',
+     ...(filters.tagId ? { where: { id: filters.tagId } } : {})
+     }
+,
+     {
+          association: 'user',
+          attributes: { exclude: ['password'] } // Exclut uniquement le mot de passe
+     }
+     ]
+     });
+
+
 }
 
 
 export const getPostBySlug = (slug: string)=>{
      return post.findOne({
+          include: [category],
           where:{
                slug
           }
@@ -37,8 +67,8 @@ export const getPostById = (id: number)=>{
      return post.findByPk(id);
 }
 
-export const updatePost = async(id: number, title: string, content: string, 
-     categoryId: number, slug?: string)=>{
+export const updatePost = async(id: number, title?: string, content?: string, 
+     categoryId?: number, slug?: string)=>{
      const post = await getPostById(id);
      if(!post)
           throw new Error('Post not found');
