@@ -4,6 +4,7 @@ import z from "zod";
 import { generateSlug } from "../shared/general.util";
 import { getPostById } from "../services/post.service";
 import { getPostTags } from "../services/post-tag.service";
+import { user } from "../models/user";
 
 // Create a tag controller to handle the request and response for the tag routes
 export const getTagsController = async (req: Request, res: Response) =>{
@@ -18,6 +19,8 @@ export const getTagsController = async (req: Request, res: Response) =>{
 
 
 export const addTagController = async ( req: Request, res: Response)=>{
+
+     const User = (req as any).User as user;
 
      // Validate the request body using zod
         const schema = z.object({
@@ -39,7 +42,7 @@ export const addTagController = async ( req: Request, res: Response)=>{
         slug = generateSlug(name, true);
     }
 
-    const newTag = await addTag(name, slug, 1);
+    const newTag = await addTag(name, slug, User.get('id'));
 
     return res.json(newTag);
 }

@@ -72,10 +72,11 @@ export const addCommentController = async (req: Request, res: Response) => {
 
 
 export const updateCommentController = async (req: Request, res: Response)=>{
-     
-    const userId = 1; // hardcoded user id for now, will be replaced with the logged in user id later
 
-   // Validate the request body using zod
+     const User = (req as any).User as user;
+     
+    const userId = User.get('id'); 
+
          const schema = z.object({
             commentId: z.number(),
             content: z.string()
@@ -112,10 +113,11 @@ export const updateCommentController = async (req: Request, res: Response)=>{
 
 
 export const deleteCommentController = async (req: Request, res: Response)=>{
-        
-    const userId = 1; // hardcoded user id for now, will be replaced with the logged in user id later
 
-   // Validate the request body using zod
+     const User = (req as any).User as user;
+        
+    const userId = User.get('id'); 
+    
         const schema = z.object({
             commentId: z.number(),
         });

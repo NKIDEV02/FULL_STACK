@@ -5,6 +5,7 @@ import { generateSlug } from "../shared/general.util";
 import { getCategoryById } from "../services/category.service";
 import { getTagsByIds } from "../services/tag.service";
 import { addPostTags, getPostTags } from "../services/post-tag.service";
+import { user } from "../models/user";
 
 // Create a tag controller to handle the request and response for the tag routes
 export const getPostsController = async (req: Request, res: Response) =>{
@@ -34,6 +35,8 @@ export const getPostsController = async (req: Request, res: Response) =>{
 
 
 export const addPostController = async ( req: Request, res: Response)=>{
+
+    const User = (req as any).User as user;
     
      // Validate the request body using zod
         const schema = z.object({
@@ -77,7 +80,7 @@ export const addPostController = async ( req: Request, res: Response)=>{
         title, 
         content, 
         categoryId,
-         1, // hardcoded user id for now, will be replaced with the logged in user id later
+        User.get('id'), 
           slug);
 
     // add tags to post
@@ -92,7 +95,9 @@ export const addPostController = async ( req: Request, res: Response)=>{
 
 export const updatePostController = async (req: Request, res: Response)=>{
      
-    const userId = 1; // hardcoded user id for now, will be replaced with the logged in user id later
+     const User = (req as any).User as user;
+            
+    const userId = User.get('id'); 
 
    // Validate the request body using zod
         const schema = z.object({
@@ -171,7 +176,9 @@ export const updatePostController = async (req: Request, res: Response)=>{
 
 export const deletePostController = async (req: Request, res: Response)=>{
         
-    const userId = 1; // hardcoded user id for now, will be replaced with the logged in user id later
+     const User = (req as any).User as user;
+        
+    const userId = User.get('id'); 
 
    // Validate the request body using zod
         const schema = z.object({

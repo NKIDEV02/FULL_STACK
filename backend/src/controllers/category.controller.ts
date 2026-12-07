@@ -3,6 +3,7 @@ import { category } from "../models/category";
 import { addCategory, deleteCategory, getAllCategories, getCategoryById, getCategoryBySlug, updateCategory } from "../services/category.service";
 import { generateSlug } from "../shared/general.util";
 import z from "zod";
+import { user } from "../models/user";
 
 
 // Create a category controller to handle the request and response for the category routes
@@ -48,8 +49,10 @@ export const addCategoryController = async (req: Request, res: Response) =>{
     }
 
 
+    const User = (req as any).User as user;
+    
     const {name} = req.body;
-    const userId = 1;
+    const userId = User.get('id');
     let slug = generateSlug(name);
 
     const categoryBySlug = await getCategoryBySlug(slug);
