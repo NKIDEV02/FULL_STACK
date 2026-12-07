@@ -7,12 +7,15 @@ import { Tag } from '../../../../core/services/tag';
 import { IpostTag } from '../../../../core/interfaces/models/post-tag.model.interface';
 import { Icomment } from '../../../../core/interfaces/models/comment.model.interface';
 import { Comment } from '../../../../core/services/comment';
+import { Auth } from '../../../../core/services/auth';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
   imports: [
-    RouterLink
+    RouterLink,
+    ReactiveFormsModule
   ],
   templateUrl: './post-detail.html',
   styleUrl: './post-detail.css'
@@ -25,7 +28,13 @@ export class PostDetail {
   route = inject(ActivatedRoute);
   tagsService = inject(Tag);
   postService = inject(Post);
-  commentService = inject(Comment)
+  commentService = inject(Comment);
+  authService = inject(Auth);
+  fb = inject(FormBuilder);
+
+   form = this.fb.group({
+    content: ['']
+  })
 
 
   post = signal<Ipost | null>(null);
@@ -77,8 +86,24 @@ loadComments(){
       
     });
   }
-  
 }
+
+submitComment() {
+ 
+  this.commentService.createComment( this.form.value.content!, this.post()!.id).subscribe({
+    next: () => {
+      this.loadComments();
+      this.form.reset();
+    },
+    error: (err) => {
+      if (err && err.error && err.error.message) {
+        alert(err.error.message);
+      }
+      console.error(err);
+    }
+  });
+}
+
 
 }
 

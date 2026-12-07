@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {RouterModule } from '@angular/router';
+import { Auth } from '../../../../core/services/auth';
 
 @Component({
   selector: 'app-header',
@@ -10,4 +11,7 @@ import {RouterModule } from '@angular/router';
   templateUrl: './header.html',
   styleUrl: './header.css'
 })
-export class Header {}
+export class Header {
+
+  authService = inject(Auth)
+}

@@ -2,12 +2,24 @@
     
     <div class="container m-auto px-40 flex justify-between h-full items-center">
         
-        <a routerLink="/" class=" text-2xl text-[#0069ff] font-extrabold">My Blog</a>
+        <a routerLink="/" class=" text-2xl text-primary font-extrabold">My Blog</a>
    
         <div class="space-x-10">
-            <a href="/home">Home</a>
-            <a href="/about">About</a>
-            <a href="/contact">Contact</a>
+            <a routerLink="/home">Home</a>
+            <a routerLink="/about">About</a>
+            <a routerLink="/contact">Contact</a>
+
+
+            @if(authService.session){
+                <button class="cta" (click)="authService.logout()">
+                    Logout
+                </button>
+            }@else{
+                <a routerLink="/auth/login" class="cta">
+                    Login
+                </a>
+            }
+
         </div>
 
     </div>

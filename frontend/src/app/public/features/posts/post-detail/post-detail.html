@@ -39,19 +39,33 @@
 
 
 
-        <div class="flex mb-4">
+      @if(authService.session){
+         <form (ngSubmit)="submitComment()" [formGroup]="form">
+             <div class="flex mb-4">
             <img class="w-10 h-10 rounded-full mr-4" src="img.webp" alt="">
 
-            <textarea name="" id="" 
+            <textarea
+            formControlName="content"
+            name="" id="" 
             class="w-full h-[100PX] border-solid border
              border-gray-400 bg-white rounded-md p-4" 
              placeholder="Enter your comment"></textarea>
         </div>
 
-
-        <button class="bg-blue-500 text-white px-4 py-2 mb-10 rounded-md 
+        
+        <button type="submit" class="bg-primary text-white px-4 py-2 mb-10 rounded-md 
         hover:bg-blue-600 transition-colors duration-300 float-right">
         PostComment</button>
+        
+         </form>
+      }
+      @else{
+        <div class="text-center mb-10">
+            <a [routerLink]="['/auth/login']" class=" text-primary">Login</a> to post a connect
+        </div>
+      }
+
+
 
 
         @for(comment of comments(); track comment.id){

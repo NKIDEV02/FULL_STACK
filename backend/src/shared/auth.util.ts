@@ -43,7 +43,8 @@ export function verifyToken(token: string){
 
 // Authentification du token
 export function authenticateJWT(req: Request, res: Response, next: NextFunction){
-  const token = req.header('Authorization')?.replace('Bearer', '');
+  const token = req.header('Authorization')?.replace('Bearer ', '').trim();
+  console.log('TOKEN REÇU :', JSON.stringify(token)); // 👈 Regarde ce qui s'affiche dans le terminal
   if(!token){
     return res.status(401).json({ message: 'Access Denied. Token is not provided.' });
   }

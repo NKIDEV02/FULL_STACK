@@ -13,7 +13,8 @@ export const getPostComments = async (postId: number)=>{
   ],
         where: {
              postId // where postId = postId
-            } 
+            },
+            order: [['createdAt', 'DESC']] // Order by createdAt DESC
         }); 
 }
  

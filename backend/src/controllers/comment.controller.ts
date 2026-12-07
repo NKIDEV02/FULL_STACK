@@ -2,6 +2,7 @@ import { Request, Response} from "express";
 import { addComment, deleteComment, getCommentById, getPostComments, updateComment } from "../services/comment.service";
 import z from "zod";
 import { getPostById } from "../services/post.service";
+import { user } from "../models/user";
 
 // Create a comment controller to handle the request and response for the comment routes
 export const getPostCommentsController = async (req: Request, res: Response) =>{
@@ -33,33 +34,41 @@ export const getPostCommentsController = async (req: Request, res: Response) =>{
 }
 
 
-export const addCommentController = async ( req: Request, res: Response)=>{
-    
-     // Validate the request body using zod
-        const schema = z.object({
-            postId: z.number(),
-            content: z.string()
-        });
-    
-        const safeData = schema.safeParse(req.body);
-        if(!safeData.success){
-            return res.status(400).json({message: 'Invalid data', errors: safeData.error})
-        }
+export const addCommentController = async (req: Request, res: Response) => {
+  // Validate the request body using zod
+  const schema = z.object({
+    postId: z.number(),
+    content: z.string(),
+  });
 
-    const { postId, content } = safeData.data;
-    const userId = 1; // hardcoded user id  
+  // ✅ 'user' en minuscule (comme défini dans authenticateJWT)
+  const currentUser: user = (req as any).user;
 
-    const post = await getPostById(postId);
-    
-    if(!post){
-        return res.status(400).json({message: 'Invalid post id'});
-    }
+  if (!currentUser) {
+    return res.status(401).json({ message: 'Utilisateur non authentifié' });
+  }
 
-    const comment = await addComment(postId, content, userId);
+  const safeData = schema.safeParse(req.body);
+  if (!safeData.success) {
+    return res
+      .status(400)
+      .json({ message: 'Invalid data', errors: safeData.error });
+  }
 
-    return res.json(comment);
+  const { postId, content } = safeData.data;
+  const userId = currentUser.get('id');
 
-}
+  const post = await getPostById(postId);
+
+  if (!post) {
+    return res.status(400).json({ message: 'Invalid post id' });
+  }
+
+  const comment = await addComment(postId, content, userId);
+
+  return res.json(comment);
+};
+
 
 
 export const updateCommentController = async (req: Request, res: Response)=>{

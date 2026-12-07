@@ -58,69 +58,63 @@ export const registerController = async (req: Request, res: Response) =>{
 
 
 
-export const loginController = async (req: Request, res: Response) =>{
-     
-    // Validate the request body using zod
-            const schema = z.object({
-                email: z.string(),
-                password: z.string().min(6).max(100)
-            });
-        
-            const parsedData = schema.safeParse(req.body);
-            if(!parsedData.success){
-                return res.status(400).json({message: 'Invalid data', errors: parsedData.error})
-            }
+export const loginController = async (req: Request, res: Response) => {
+  // Validate the request body using zod
+  const schema = z.object({
+    email: z.string(),
+    password: z.string().min(6).max(100),
+  });
 
-            const {email, password} = parsedData.data;
+  const parsedData = schema.safeParse(req.body);
+  if (!parsedData.success) {
+    return res
+      .status(400)
+      .json({ message: 'Invalid data', errors: parsedData.error });
+  }
 
-            const User = await getUserByEmail(email);
+  const { email, password } = parsedData.data;
 
-            if(!User)
-                return res.status(400).json({message: 'User not found'});
+  const User = await getUserByEmail(email);
 
+  if (!User) {
+    return res.status(400).json({ message: 'User not found' });
+  }
 
-            if(User.get('status') !== 'active'){
-                return res.status(400).json({message: 'Please confirm your email.'});
-            }
+  if (User.get('status') !== 'active') {
+    return res.status(400).json({ message: 'Please confirm your email.' });
+  }
 
+  // hashedPassword = password
+  const dbPassword = verifyToken(User.password);
 
-            // hashedPassword = password
-            const dbPassword = verifyToken(User.password);
+  if (dbPassword !== password) {
+    return res.status(400).json({ message: 'Invalid password' });
+  }
 
-            if(dbPassword !== password){
-                return res.status(400).json({message: 'Invalid password'})
-            }
+  const userId = User.get('id');
 
-            
-            const userId = User.get('id'); // ✅ Ajoutez cette ligne
+  // Generate token
+  const accessToken = generateToken(userId);
+  const refreshToken = generateToken(userId, '7d');
 
-            // Generate token
-            const accessToken = generateToken(userId);
-            const refreshToken = generateToken(userId, '7d');
+  // delete old token
+  await deleteTokens(userId);
 
-            // delete old token
-            await deleteTokens(userId);
+  // Save refresh token
+  await addToken(refreshToken, 'refresh', userId);
+  await addToken(accessToken, 'access', userId);
 
-            // Save refresh token
-            await addToken(refreshToken, 'refresh', userId);
-            await addToken(accessToken, 'access', userId);
+  // Retire le mot de passe de l'utilisateur
+  const { password: _, ...userWithoutPassword } = User.toJSON();
 
+  // Envoie les tokens ET l'utilisateur avec les bons noms de clés attendus par Angular
+  return res.status(200).json({
+    accessToken,
+    refreshToken,
+    user: userWithoutPassword,
+  });
+};
 
-            // Create and send session to client
-            const session = {
-                accessToken,
-                refreshToken,
-                User: User.toJSON()
-            }
-
-            //delete session.User.password;
-            // display the result without password in the session
-            const { password: _, ...sessionWithoutPassword } = User.toJSON();
-
-            return res.status(200).json(sessionWithoutPassword);
-
-            
-}
 
 
 
@@ -239,7 +233,9 @@ export const confirmEmailController = async (req: Request, res: Response) => {
       // delete old tokens
      await deleteTokens(userId);
 
-     return res.status(200).json({message : 'Email confirm.'});
+     res.redirect(
+        process.env.FRONTEND_URL +
+        '/auth/login');
 }
 
 
@@ -249,7 +245,6 @@ export const forgotPasswordController = async (req: Request, res: Response) =>{
     // Validate the request body using zod
             const schema = z.object({
                 email: z.string(),
-                callbackUrl: z.string()
             });
         
             const parsedData = schema.safeParse(req.body);
@@ -257,7 +252,7 @@ export const forgotPasswordController = async (req: Request, res: Response) =>{
                 return res.status(400).json({message: 'Invalid data', errors: parsedData.error})
             }
 
-            const {email, callbackUrl} = parsedData.data;
+            const {email} = parsedData.data;
 
             const User = await getUserByEmail(email);
 
@@ -277,7 +272,7 @@ export const forgotPasswordController = async (req: Request, res: Response) =>{
             await addToken(token, 'reset', userId);
     
             // Send email
-            await sendForgotPasswordEmail(email, token, callbackUrl);
+            await sendForgotPasswordEmail(email, token);
 
             return res.status(200).json({message : 'Email sent.'});
 }
