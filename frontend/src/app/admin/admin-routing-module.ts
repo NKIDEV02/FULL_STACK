@@ -3,10 +3,20 @@ import { RouterModule, Routes } from '@angular/router';
 import { Admin } from './admin';
 
 const routes: Routes = [
-   {path: '', component: Admin, 
+   {path: '', 
+    component: Admin, 
       children: [
       {
-        path: '', loadChildren:()=> import('./features/posts/posts-module').then(m => m.PostsModule)
+        path: '', 
+        loadChildren:()=> import('./features/posts/posts-module').then(m => m.PostsModule)
+      },
+         {
+        path: 'categories', 
+        loadChildren:()=> import('./features/categories/categories-module').then(m => m.CategoriesModule)
+      },
+        {
+        path: 'tags', 
+        loadChildren:()=> import('./features/tags/tags-module').then(m => m.TagsModule)
       },
     ],
   },

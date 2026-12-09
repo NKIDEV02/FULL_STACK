@@ -1,1 +1,17 @@
-<p>header works!</p>
+<mat-toolbar class="flex justify-between">
+  
+    <div class="flex items-center">
+    <button matIconButton (click)="toggleBtnClicked.emit()">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span>My App</span>
+  </div>
+
+  
+ <div>
+  <button matIconButton (click)="authService.logout()">
+    <mat-icon>logout</mat-icon>
+  </button>
+ </div>
+
+</mat-toolbar>
