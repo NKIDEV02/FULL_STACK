@@ -90,7 +90,7 @@ export const updatePost = async(id: number, title?: string, content?: string,
 }
 
 
-export const deletePost = (id: number)=>{
+export const deletePost = (id: number | number [])=>{
      return post.destroy({
           where:{
                id

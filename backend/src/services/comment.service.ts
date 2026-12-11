@@ -1,3 +1,4 @@
+import { where } from "sequelize";
 import { comment } from "../models/comment";
 import { user } from "../models/user";
 
@@ -55,4 +56,13 @@ export const deleteComment = async (commentId: number)=>{
           throw new Error('Comment not found');
 
      return comment.destroy();
+}
+
+
+export const deletePostComments = async (postId: number | number []) => {
+     return comment.destroy({
+          where: {
+               postId
+          }
+     });
 }

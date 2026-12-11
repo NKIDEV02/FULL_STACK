@@ -22,3 +22,13 @@ export const getPostTags = async (postId: number)=>{
         }
     })
 }
+
+
+
+export const deletePostTagRelations = async (postId: number | number[])=>{
+    return await postTag.destroy({
+        where:{
+            postId
+        }
+    })
+}

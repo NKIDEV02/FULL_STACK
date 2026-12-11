@@ -94,7 +94,7 @@ export const loginController = async (req: Request, res: Response) => {
   const userId = User.get('id');
 
   // Generate token
-  const accessToken = generateToken(userId);
+  const accessToken = generateToken(userId, '10d');
   const refreshToken = generateToken(userId, '7d');
 
   // delete old token

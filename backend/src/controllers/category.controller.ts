@@ -4,6 +4,9 @@ import { addCategory, deleteCategory, getAllCategories, getCategoryById, getCate
 import { generateSlug } from "../shared/general.util";
 import z from "zod";
 import { user } from "../models/user";
+import { deletePost, getAllPosts } from "../services/post.service";
+import { deletePostTagRelations } from "../services/post-tag.service";
+import { deletePostComments } from "../services/comment.service";
 
 
 // Create a category controller to handle the request and response for the category routes
@@ -49,10 +52,10 @@ export const addCategoryController = async (req: Request, res: Response) =>{
     }
 
 
-    const User = (req as any).User as user;
+    const User = (req as any).user as user;
     
     const {name} = req.body;
-    const userId = User.get('id');
+    const userId = User.get('id'); 
     let slug = generateSlug(name);
 
     const categoryBySlug = await getCategoryBySlug(slug);
@@ -131,6 +134,21 @@ export const deleteCategoryController = async (req: Request, res: Response)=>{
     if(!Category){
         res.status(404).json({message: 'Category not found'})
     }
+
+
+    // getting all posts that belongs to the category and delete them
+    const posts = getAllPosts({
+        categoryId: id
+    })
+
+    const postIds = (await posts).map(post => post.get('id'));
+
+ 
+    await deletePostTagRelations(postIds); // delete post tag relations
+
+    await deletePostComments(postIds); // delete post comments
+
+    await deletePost(postIds); // delete posts
 
     await deleteCategory(id)
 

@@ -3,7 +3,13 @@ import { category } from "../models/category";
 
 
 export async function getAllCategories(){
-     const categories = await category.findAll(); // select * from categories 
+     const categories = await category.findAll(
+          {
+               order:[
+                    ['id', 'DESC']
+               ]
+          }
+     ); // select * from categories 
      
      return categories;
 }
