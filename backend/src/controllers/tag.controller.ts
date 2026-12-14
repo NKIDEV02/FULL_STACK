@@ -3,7 +3,7 @@ import { addTag, deleteTag, getAllTags, getTagById, getTagBySlug } from "../serv
 import z from "zod";
 import { generateSlug } from "../shared/general.util";
 import { getPostById } from "../services/post.service";
-import { getPostTags } from "../services/post-tag.service";
+import { deletePostTagRelations, getPostTags } from "../services/post-tag.service";
 import { user } from "../models/user";
 
 // Create a tag controller to handle the request and response for the tag routes
@@ -20,7 +20,7 @@ export const getTagsController = async (req: Request, res: Response) =>{
 
 export const addTagController = async ( req: Request, res: Response)=>{
 
-     const User = (req as any).User as user;
+     const User = (req as any).user as user;
 
      // Validate the request body using zod
         const schema = z.object({
@@ -115,11 +115,13 @@ export const updateTagController = async (req: Request, res: Response)=>{
             return res.status(404).json({message: 'Tag not found'});
         }
 
+        await deletePostTagRelations({tagId: id});
+
         await deleteTag(id);
 
         //return res.json({message: 'Tag deleted successfully'});
         
-        return res.json({tag});
+        return res.json(tag);
     }
 
 

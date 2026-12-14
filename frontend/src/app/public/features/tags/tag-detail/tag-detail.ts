@@ -30,7 +30,7 @@ export class TagDetail {
   loadTag(tag: string){
     //const postId = this.post()?.id; // 👈 On récupère l'ID depuis le signal
 
-    this.tagService.getTags(tag).subscribe((data) => {
+    this.tagService.getTag(tag).subscribe((data) => {
       this.tag.set(data);
 
       

@@ -15,7 +15,33 @@ export class Tag {
     }
     
 
-    getTags(slug: string){
+    getTag(slug: string){
             return this.httpClient.get<Itag>(this.baseUrl + `/getTagBySlug/` + slug);
         }
+    
+
+   getTags(){
+           return this.httpClient.get<Itag[]>(this.baseUrl);
+       }
+   
+
+    deleteTag(id: number){
+    const ob = this.httpClient.delete(`${this.baseUrl}`, {
+        body: {id}
+    });
+
+    return ob;
+}    
+
+// from tag edit
+
+    addTag({name}:{name: string}) {
+        return this.httpClient.post<Itag>(this.baseUrl, {name});
+    }
+
+
+    updateTag({id, name}:{id: number, name: string}) {
+        return this.httpClient.put<Itag>(this.baseUrl, {id, name});
+    }
+
 }
