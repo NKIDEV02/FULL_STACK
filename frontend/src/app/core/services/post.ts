@@ -24,7 +24,7 @@ export class Post {
         const queryString = params.toString();
         if (queryString) {
             url += '?' + queryString;
-        }
+        } 
 
         // <-- ICI : passez `url` au lieu de `this.baseUrl` !
         return this.httpClient.get<Ipost[]>(url);
@@ -33,4 +33,28 @@ export class Post {
     getPostBySlug(slug: string) {
         return this.httpClient.get<Ipost>(`${this.baseUrl}/slug/${slug}`);
     }
+
+    
+    deletePost(id: number){
+    const ob = this.httpClient.delete(`${this.baseUrl}`, {
+        body: {id}
+    });
+
+    return ob;
+}    
+
+
+
+// from tag edit
+
+addPost({title, content, categoryId, tagIds}:{title: string, content: string, categoryId: number, tagIds: number[]}) {
+    return this.httpClient.post<Ipost>(this.baseUrl, {title, content, categoryId, tagIds});
+}
+
+
+updatePost({id, title, content, categoryId, tagIds}:{id: number, title: string, content: string, categoryId: number, tagIds: number[]}) {
+    return this.httpClient.put<Ipost>(this.baseUrl, {id, title, content, categoryId, tagIds});
+}
+
+
 }

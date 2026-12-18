@@ -13,7 +13,7 @@ import { Tag } from '../../../../core/services/tag';
 
 @Component({
   imports: [
-      MatTableModule, 
+            MatTableModule, 
             MatCheckboxModule, 
             MatButtonModule, 
             MatIcon,
@@ -70,7 +70,7 @@ loadTags(){
   })
 }
 
-// Delete Category
+// Delete Tags
 deleteSelectedTags(){
   const selectedTags = this.selection.selected;
   const selectedTagIds = selectedTags.map(tag => tag.id);

@@ -11,7 +11,7 @@ const routes: Routes = [
     path:'add', component: CategoryEditor
   },
     {
-    path:':slug', component: CategoryEditor
+    path:'edit/:slug', component: CategoryEditor
   },
 ];
 

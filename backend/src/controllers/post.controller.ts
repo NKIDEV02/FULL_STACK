@@ -4,7 +4,7 @@ import z from "zod";
 import { generateSlug } from "../shared/general.util";
 import { getCategoryById } from "../services/category.service";
 import { getTagsByIds } from "../services/tag.service";
-import { addPostTags, getPostTags } from "../services/post-tag.service";
+import { addPostTags, deletePostTagRelations, getPostTags } from "../services/post-tag.service";
 import { user } from "../models/user";
 
 // Create a tag controller to handle the request and response for the tag routes
@@ -36,7 +36,7 @@ export const getPostsController = async (req: Request, res: Response) =>{
 
 export const addPostController = async ( req: Request, res: Response)=>{
 
-    const User = (req as any).User as user;
+    const User = (req as any).user as user;
     
      // Validate the request body using zod
         const schema = z.object({
@@ -57,7 +57,6 @@ export const addPostController = async ( req: Request, res: Response)=>{
     // refactor above code to use a function with name validateTags
     await validateTags(res, tagIds);
     
-
 
 
     let slug = generateSlug(title);
@@ -95,7 +94,7 @@ export const addPostController = async ( req: Request, res: Response)=>{
 
 export const updatePostController = async (req: Request, res: Response)=>{
      
-     const User = (req as any).User as user;
+     const User = (req as any).user as user;
             
     const userId = User.get('id'); 
 
@@ -153,13 +152,27 @@ export const updatePostController = async (req: Request, res: Response)=>{
         const updatedPost = await updatePost(id, title, content, categoryId, slug);
         
         const postTagRelations = await getPostTags(id);
+
+    
+    if(tagIds){
+        // get the tagIds that were not in the body of this http request.
+        const tagIdsToDelete = postTagRelations.filter((postTagRelation) => {
+            return !tagIds?.includes(postTagRelation.tagId!);
+        });
+
+        // delete tags from post 
+        tagIdsToDelete.forEach(async (postTagRelation) => {
+            await postTagRelation.destroy();
+        });
+    }    
+        
     
         
         // add tags to post
     if(tagIds && tagIds.length > 0){
         tagIds = tagIds?.filter((tagId)=>{
-            const postTag = postTagRelations.find((postTagRelations)=>{
-                return postTagRelations.tagId === tagId;
+            const postTag = postTagRelations.find((postTagRelation)=>{
+                return postTagRelation.tagId === tagId;
             });
             return !postTag;
         })
@@ -176,7 +189,7 @@ export const updatePostController = async (req: Request, res: Response)=>{
 
 export const deletePostController = async (req: Request, res: Response)=>{
         
-     const User = (req as any).User as user;
+     const User = (req as any).user as user;
         
     const userId = User.get('id'); 
 
@@ -204,6 +217,8 @@ export const deletePostController = async (req: Request, res: Response)=>{
             return res.status(403).json({message: 'You are not authorized to delete this post'});
                 }
                 
+
+        await deletePostTagRelations({postId: id});
 
         await deletePost(id);
 

@@ -7,12 +7,12 @@ const routes: Routes = [
   {
     path:'', component: TagsList
   },
-   {
-      path:'add', component: TagsEditor
-    },
-      {
-      path:':slug', component: TagsEditor
-    },
+  {
+    path:'add', component: TagsEditor
+  },
+  {
+    path:'edit/:slug', component: TagsEditor
+  },
 ];
 
 @NgModule({

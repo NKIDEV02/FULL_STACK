@@ -33,6 +33,9 @@ export const getAllPosts = (filters: {
           association: 'user',
           attributes: { exclude: ['password'] } // Exclut uniquement le mot de passe
      }
+     ],
+     order:[
+          ['createdAt', 'DESC']
      ]
      });
 

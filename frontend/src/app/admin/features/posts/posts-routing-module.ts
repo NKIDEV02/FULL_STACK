@@ -1,11 +1,18 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { PostsList } from '../../../public/features/posts/posts-list/posts-list';
 import { PostEditor } from './post-editor/post-editor';
+import { PostsList } from './posts-list/posts-list';
 
 const routes: Routes = [
-  {path: '', component: PostsList},
-  {path: 'post/:id', component: PostEditor},
+  {
+    path: '', component: PostsList
+  },
+  {
+    path:'add', component: PostEditor
+  },
+  {
+    path:'edit/:slug', component: PostEditor
+  },
 ];
 
 @NgModule({

@@ -18,6 +18,10 @@ const routes: Routes = [
         path: 'tags', 
         loadChildren:()=> import('./features/tags/tags-module').then(m => m.TagsModule)
       },
+       {
+        path: 'posts', 
+        loadChildren:()=> import('./features/posts/posts-module').then(m => m.PostsModule)
+      },
     ],
   },
 ];
