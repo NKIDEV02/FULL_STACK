@@ -41,7 +41,7 @@ export function verifyToken(token: string){
 }
 
 
-// Authentification du token
+// Authentification
 export function authenticateJWT(req: Request, res: Response, next: NextFunction){
   const token = req.header('Authorization')?.replace('Bearer ', '').trim();
   console.log('TOKEN REÇU :', JSON.stringify(token)); // 👈 Regarde ce qui s'affiche dans le terminal
@@ -49,7 +49,27 @@ export function authenticateJWT(req: Request, res: Response, next: NextFunction)
     return res.status(401).json({ message: 'Access Denied. Token is not provided.' });
   }
 
-  const decoded = verifyToken(token);
+  authenticateJWT_common(req, res, next, token);
+ 
+}
+
+
+// Authentification optional
+export function authenticateJWTOptional(req: Request, res: Response, next: NextFunction){
+  const token = req.header('Authorization')?.replace('Bearer ', '').trim();
+
+  authenticateJWT_common(req, res, next, token);
+ 
+}
+
+
+// Authentification du token
+export function authenticateJWT_common(req: Request, res: Response, next: NextFunction, token?: string){
+  if(!token){
+    return next();
+  }
+  
+   const decoded = verifyToken(token);
   if(!decoded){
     return res.status(401).json({ message: 'Invalid token' });
   }
@@ -66,4 +86,3 @@ if(User){
   });
   
 }
-

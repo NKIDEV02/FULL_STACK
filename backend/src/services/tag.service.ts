@@ -2,10 +2,25 @@
 import { tag } from "../models/tag";
 
 
-export const getAllTags = ()=>{
+export const getAllTags = (filters?: {
+     userId?: number
+})=>{
+
+      const where: any = {};
+
+     if(filters?.userId){
+          where.userId = filters.userId;
+     }
+
+
      //const tags = await tag.findAll(); // select * from tags 
      
-     return tag.findAll(); 
+     return tag.findAll({
+           where,
+               order:[
+                    ['createdAt', 'DESC']
+               ]
+     }); 
 }
 
 

@@ -8,8 +8,12 @@ import { user } from "../models/user";
 
 // Create a tag controller to handle the request and response for the tag routes
 export const getTagsController = async (req: Request, res: Response) =>{
+    // get user from req
+        const User = (req as any).user as user;
 
-    const tags = await getAllTags();
+    const tags = await getAllTags({
+        userId: User.get('id')
+    });
 
     return res.json(tags);
 }

@@ -26,7 +26,7 @@ import { Ipost } from '../../../../core/interfaces/models/post.model.interface';
 export class PostsList {
   moment = moment;
   displayedColumns: string[] = [
-    'select','id', 'title','categoryId', 'createdAt', 'updatedAt', 'actions'
+    'select','id', 'title','totalComments','categoryId', 'createdAt', 'updatedAt', 'actions'
   ];
   dataSource = new MatTableDataSource<Ipost>([]);
   selection = new SelectionModel<Ipost>(true, []);

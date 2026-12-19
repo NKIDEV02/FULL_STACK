@@ -2,9 +2,19 @@ import { error } from "node:console";
 import { category } from "../models/category";
 
 
-export async function getAllCategories(){
+export async function getAllCategories(filters?: {
+     userId?: number
+}){
+
+     const where: any = {};
+
+     if(filters?.userId){
+          where.userId = filters.userId;
+     }
+
      const categories = await category.findAll(
           {
+               where,
                order:[
                     ['id', 'DESC']
                ]

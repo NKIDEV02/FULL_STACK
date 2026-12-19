@@ -73,7 +73,7 @@ export const addCommentController = async (req: Request, res: Response) => {
 
 export const updateCommentController = async (req: Request, res: Response)=>{
 
-     const User = (req as any).User as user;
+     const User = (req as any).user as user;
      
     const userId = User.get('id'); 
 
@@ -114,7 +114,7 @@ export const updateCommentController = async (req: Request, res: Response)=>{
 
 export const deleteCommentController = async (req: Request, res: Response)=>{
 
-     const User = (req as any).User as user;
+     const User = (req as any).user as user;
         
     const userId = User.get('id'); 
     

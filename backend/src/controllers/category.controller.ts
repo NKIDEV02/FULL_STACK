@@ -11,8 +11,12 @@ import { deletePostComments } from "../services/comment.service";
 
 // Create a category controller to handle the request and response for the category routes
 export const getCategories = async (req: Request, res: Response) =>{
+     // get user from req
+        const User = (req as any).user as user;
 
-    const categories = await getAllCategories();
+    const categories = await getAllCategories({
+        userId: User.get('id')
+    });
 
     res.json(categories);
 }

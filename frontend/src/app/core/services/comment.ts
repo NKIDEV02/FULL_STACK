@@ -22,4 +22,12 @@ export class Comment {
     createComment(content: string, postId: number){
         return this.httpClient.post<Icomment[]>(`${this.baseUrl}`, {content, postId});
     }
+
+    deleteComment(commentId: number){
+    const ob = this.httpClient.delete<Icomment>(`${this.baseUrl}`, {
+        body: {commentId}
+    });
+
+    return ob;
+}
 }

@@ -6,6 +6,7 @@ import { getCategoryById } from "../services/category.service";
 import { getTagsByIds } from "../services/tag.service";
 import { addPostTags, deletePostTagRelations, getPostTags } from "../services/post-tag.service";
 import { user } from "../models/user";
+import { getTotalCommentsByPostIds } from "../services/comment.service";
 
 // Create a tag controller to handle the request and response for the tag routes
 export const getPostsController = async (req: Request, res: Response) =>{
@@ -14,6 +15,11 @@ export const getPostsController = async (req: Request, res: Response) =>{
             categoryId: z.string().optional(),
             tagId: z.string().optional()
         });
+
+        // get user from req
+        const User = (req as any).user as user;
+
+
     
         // parsing query string variables
         const safeData = schema.safeParse(req.query);
@@ -26,10 +32,27 @@ export const getPostsController = async (req: Request, res: Response) =>{
 
     const posts = await getAllPosts({
         categoryId: categoryId ? parseInt(categoryId) : undefined,
-        tagId: tagId ? parseInt(tagId) : undefined
+        tagId: tagId ? parseInt(tagId) : undefined,
+        userId: User.get('id')
     });
 
-    return res.json(posts);
+    let postIds = posts.map((post) => post.id);
+    const totalCommentsByPostIds = await getTotalCommentsByPostIds(postIds);
+
+    // adding total comments to each post 
+    const postsWithTotalComments = posts.map((post) => {
+        const totalComments = totalCommentsByPostIds.find((
+            totalCommentsByPostId
+        ) => 
+            totalCommentsByPostId.postId === post.id);
+
+            return {
+                ...post.toJSON(),
+                totalComments: totalComments?.get('totalComments') || 0
+            }
+    });
+
+    return res.json(postsWithTotalComments);
 }
 
 

@@ -10,6 +10,7 @@ export interface Ipost{
     userId: string;
     user: Iuser;
     categoryId: number;
+    totalComments?: number;
     category: Icategory;
     createdAt: string;
     updatedAt: string;

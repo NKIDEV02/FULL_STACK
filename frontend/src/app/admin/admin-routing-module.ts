@@ -10,7 +10,11 @@ const routes: Routes = [
         path: '', 
         loadChildren:()=> import('./features/posts/posts-module').then(m => m.PostsModule)
       },
-         {
+       {
+        path: 'posts', 
+        loadChildren:()=> import('./features/posts/posts-module').then(m => m.PostsModule)
+      },
+      {
         path: 'categories', 
         loadChildren:()=> import('./features/categories/categories-module').then(m => m.CategoriesModule)
       },
@@ -19,8 +23,8 @@ const routes: Routes = [
         loadChildren:()=> import('./features/tags/tags-module').then(m => m.TagsModule)
       },
        {
-        path: 'posts', 
-        loadChildren:()=> import('./features/posts/posts-module').then(m => m.PostsModule)
+        path: 'comments', 
+        loadChildren:()=> import('./features/comments/comments-module').then(m => m.CommentsModule)
       },
     ],
   },

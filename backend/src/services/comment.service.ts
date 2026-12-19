@@ -1,6 +1,7 @@
-import { where } from "sequelize";
+import { Sequelize, where } from "sequelize";
 import { comment } from "../models/comment";
 import { user } from "../models/user";
+import { group } from "node:console";
 
 
 export const getPostComments = async (postId: number)=>{
@@ -65,4 +66,17 @@ export const deletePostComments = async (postId: number | number []) => {
                postId
           }
      });
+}
+
+
+export const getTotalCommentsByPostIds = async (postId: number[]) => {
+     return comment.findAll({
+          attributes: ['postId', [
+               Sequelize.fn('COUNT', Sequelize.col('id')), 'totalComments'
+          ]],
+          where: {
+               postId // postIds in (1,2,3)
+          },
+          group: ['postId']
+     })
 }
